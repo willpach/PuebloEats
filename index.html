@@ -347,6 +347,44 @@ header{animation:heroIn 0.7s ease-out both;}
   border-top:1px dashed var(--line);
   border-bottom:1px dashed var(--line);
 }
+/* ---------- Post-a-sale form ---------- */
+.post-btn{display:inline-block;margin-top:6px;font:700 0.85rem 'Karla',sans-serif;color:#fff;background:var(--clay);padding:7px 16px;border-radius:999px;border:none;cursor:pointer;text-decoration:none;}
+.post-btn:hover{filter:brightness(1.08);}
+.ps-overlay{position:fixed;inset:0;background:rgba(34,34,28,0.55);display:none;align-items:flex-start;justify-content:center;z-index:1000;overflow-y:auto;padding:24px 12px;}
+.ps-overlay.open{display:flex;}
+.ps-panel{background:var(--card);width:100%;max-width:620px;border-radius:var(--radius);padding:22px 20px 26px;box-shadow:0 10px 40px rgba(0,0,0,0.25);position:relative;}
+.ps-panel h2{font-family:'Fraunces',serif;font-size:1.5rem;margin:0 0 4px;}
+.ps-panel h2 span{color:var(--clay);}
+.ps-close{position:absolute;top:10px;right:12px;background:none;border:none;font-size:1.6rem;line-height:1;color:var(--ink-soft);cursor:pointer;padding:4px 8px;}
+.ps-intro{font-size:0.85rem;color:var(--ink-soft);margin:0 0 14px;}
+.ps-reuse{display:none;background:#EEF4F2;border:1px solid #C9DDD7;color:var(--turquoise);border-radius:8px;padding:8px 12px;font-size:0.85rem;margin-bottom:14px;}
+.ps-reuse button{font:700 0.8rem 'Karla',sans-serif;color:#fff;background:var(--turquoise);border:none;border-radius:999px;padding:5px 12px;margin-left:6px;cursor:pointer;}
+.ps-section{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--turquoise);margin:20px 0 8px;padding-top:12px;border-top:1px dashed var(--line);}
+.ps-field{margin-bottom:12px;}
+.ps-field > label,.ps-field > .ps-label{display:block;font-weight:700;font-size:0.9rem;margin-bottom:4px;}
+.ps-req{color:var(--clay);}
+.ps-hint{font-size:0.78rem;color:var(--ink-soft);margin:-2px 0 5px;}
+.ps-panel input[type=text],.ps-panel input[type=email],.ps-panel input[type=date],.ps-panel select,.ps-panel textarea{width:100%;font:500 1rem 'Karla',sans-serif;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+.ps-panel input:focus,.ps-panel select:focus,.ps-panel textarea:focus{outline:none;border-color:var(--turquoise);}
+.ps-panel textarea{min-height:64px;resize:vertical;}
+.ps-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media (max-width:520px){.ps-row2{grid-template-columns:1fr;}}
+.ps-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.ps-chips label{display:inline-flex;align-items:center;gap:5px;font-size:0.85rem;font-weight:600;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;user-select:none;}
+.ps-chips input{position:absolute;opacity:0;pointer-events:none;}
+.ps-chips label:has(input:checked){background:var(--turquoise);border-color:var(--turquoise);color:#fff;}
+.ps-chips label:has(input:focus-visible){outline:2px solid var(--ochre);}
+.ps-item{display:grid;grid-template-columns:1fr 92px 34px;gap:6px;margin-bottom:6px;}
+.ps-item button{border:none;background:none;color:var(--ink-soft);font-size:1.2rem;cursor:pointer;}
+.ps-add{font:700 0.82rem 'Karla',sans-serif;color:var(--turquoise);background:none;border:1.5px dashed var(--turquoise);border-radius:999px;padding:6px 14px;cursor:pointer;}
+.ps-hidden{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+.ps-error{display:none;background:var(--clay-soft);color:var(--clay);border-radius:8px;padding:9px 12px;font-size:0.88rem;font-weight:600;margin-top:12px;}
+.ps-submit{width:100%;margin-top:16px;font:700 1.05rem 'Karla',sans-serif;color:#fff;background:var(--clay);border:none;border-radius:999px;padding:12px;cursor:pointer;}
+.ps-submit:disabled{opacity:0.6;cursor:wait;}
+.ps-alt{font-size:0.8rem;color:var(--ink-soft);text-align:center;margin:12px 0 0;}
+.ps-alt a{color:var(--clay);font-weight:600;}
+.ps-done{display:none;text-align:center;padding:16px 4px;}
+.ps-done .big{font-family:'Fraunces',serif;font-size:1.4rem;margin:6px 0;}
 </style>
 </head>
 <body>
@@ -355,13 +393,10 @@ header{animation:heroIn 0.7s ease-out both;}
 <h1>Pueblo <span>Eats</span></h1>
 <p style="font-size:1.05rem;font-weight:600;color:var(--ink-soft);margin:0;">Food Sales in Kewa Pueblo and surrounding area</p>
 <div style="text-align:left;">
-<a href="https://forms.gle/rjuh9FAVqehJXCvk7" target="_blank" rel="noopener"
-style="display:inline-block;margin-top:6px;font-size:0.85rem;font-weight:700;color:#fff;background:var(--clay);padding:7px 16px;border-radius:999px;text-decoration:none;">
-Post your food sale →
-</a>
-<span style="margin-left:8px;font-size:0.8rem;color:var(--ink-soft);">It's free! (opens in a new tab)</span>
+<button type="button" class="post-btn" id="postSaleBtn">Post your food sale →</button>
+<span style="margin-left:8px;font-size:0.8rem;color:var(--ink-soft);">It's free!</span>
 <p style="font-size:0.8rem;color:var(--ink-soft);margin:8px 0 0;">
-Prefer not to use the form? Email your sale details to <a href="mailto:KewaEats@gmail.com" style="color:var(--clay);font-weight:600;">KewaEats@gmail.com</a> and we'll post it for you — just may take a little longer.
+Prefer not to fill out a form? Email your sale details to <a href="mailto:KewaEats@gmail.com" style="color:var(--clay);font-weight:600;">KewaEats@gmail.com</a> and we'll post it for you — just may take a little longer.
 </p>
 </div>
 </header>
@@ -416,6 +451,131 @@ Prefer not to use the form? Email your sale details to <a href="mailto:KewaEats@
 <p style="font-size:0.8rem;color:var(--ink-soft);margin-top:6px;">
 Questions or issues? Email <a href="mailto:KewaEats@gmail.com" style="color:var(--clay);font-weight:600;">KewaEats@gmail.com</a>
 </p>
+</div>
+
+<!-- ---------- Post-a-sale form (opens over the page) ---------- -->
+<div class="ps-overlay" id="psOverlay" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+<div class="ps-panel">
+<button type="button" class="ps-close" id="psClose" aria-label="Close">×</button>
+<form id="psForm" novalidate>
+<h2 id="psTitle">Post your <span>food sale</span></h2>
+<p class="ps-intro">Free to post. Fields marked <span class="ps-req">*</span> are needed. Your sale shows on the calendar right after you send it.</p>
+<div class="ps-reuse" id="psReuse">Posted before from this phone or computer? <button type="button" id="psReuseBtn">Fill in my info</button></div>
+
+<div class="ps-section">About you</div>
+<div class="ps-field">
+<label for="psVendor">Vendor / business name <span class="ps-req">*</span></label>
+<input type="text" id="psVendor" name="vendor" autocomplete="organization" required>
+</div>
+<div class="ps-row2">
+<div class="ps-field">
+<label for="psBased">Where are you based?</label>
+<select id="psBased" name="basedIn">
+<option value="">Choose…</option>
+<option>Kewa Village</option><option>Kewa New Housing</option><option>Kewa Wadi Housing</option><option>Kewa School Housing</option><option>Cochiti</option><option>Pena Blanca</option><option>Sile</option><option>Katishtya</option><option>Tamaya</option><option>Jemez-Walatowa</option>
+</select>
+</div>
+<div class="ps-field">
+<label for="psEmail">Email</label>
+<input type="email" id="psEmail" name="email" autocomplete="email" placeholder="optional">
+</div>
+</div>
+
+<div class="ps-section">When &amp; where</div>
+<div class="ps-row2">
+<div class="ps-field">
+<label for="psDate">Date <span class="ps-req">*</span></label>
+<input type="date" id="psDate" name="date" required>
+</div>
+<div class="ps-field">
+<label for="psTime">Time <span class="ps-req">*</span></label>
+<input type="text" id="psTime" name="time" placeholder="e.g. 11am–2pm, till sundown" required>
+</div>
+</div>
+<div class="ps-row2">
+<div class="ps-field">
+<label for="psFind">Where can buyers find you? <span class="ps-req">*</span></label>
+<select id="psFind" name="findYou" required>
+<option value="">Choose…</option>
+<option>Home Address</option><option>Community Center</option><option>Old Headstart</option><option>Post Office</option><option>Gas Station Market Area</option><option>Housing Office Entrance</option><option>Kewa Health Center</option><option>Monday Market Space</option><option>Make arrangement for pick up</option><option>Other</option>
+</select>
+</div>
+<div class="ps-field">
+<label for="psAddress">Address or details</label>
+<input type="text" id="psAddress" name="address" placeholder="e.g. 123 Santa Ana St.">
+</div>
+</div>
+<div class="ps-field">
+<span class="ps-label">Pickup or delivery? <span class="ps-req">*</span></span>
+<div class="ps-chips" id="psFulfill">
+<label><input type="radio" name="fulfillment" value="Pickup only">Pickup only</label>
+<label><input type="radio" name="fulfillment" value="Delivery only">Delivery only</label>
+<label><input type="radio" name="fulfillment" value="Both P/D">Both</label>
+</div>
+</div>
+
+<div class="ps-section">Menu</div>
+<div class="ps-field">
+<span class="ps-label">What are you selling? <span class="ps-req">*</span></span>
+<p class="ps-hint">One item per row, with its price.</p>
+<div id="psItems"></div>
+<button type="button" class="ps-add" id="psAddItem">+ Add another item</button>
+</div>
+<div class="ps-field">
+<span class="ps-label">Kinds of food</span>
+<p class="ps-hint">Helps buyers find you with the filters. Tap all that fit.</p>
+<div class="ps-chips" id="psCats"></div>
+</div>
+<div class="ps-field">
+<label for="psPreorder">Taking pre-orders?</label>
+<input type="text" id="psPreorder" name="preorder" placeholder="e.g. Yes, order by Friday — half up front">
+</div>
+
+<div class="ps-section">Payment &amp; contact</div>
+<div class="ps-field">
+<span class="ps-label">How can people pay? <span class="ps-req">*</span></span>
+<div class="ps-chips" id="psPay"></div>
+<input type="text" id="psPayOther" placeholder="Other payment (optional)" style="margin-top:8px;">
+</div>
+<div class="ps-field">
+<label for="psContact">How can people contact you to order? <span class="ps-req">*</span></label>
+<input type="text" id="psContact" name="contact" placeholder="e.g. text 505-555-1234, Facebook message">
+</div>
+<div class="ps-field">
+<span class="ps-label">Can we show your contact info on the site? <span class="ps-req">*</span></span>
+<p class="ps-hint">If no, buyers are pointed to your flyer or post instead.</p>
+<div class="ps-chips">
+<label><input type="radio" name="postContact" value="Yes">Yes</label>
+<label><input type="radio" name="postContact" value="No">No</label>
+</div>
+</div>
+
+<div class="ps-section">Extras</div>
+<div class="ps-field">
+<label for="psNotes">Anything else buyers should know?</label>
+<textarea id="psNotes" name="notes" placeholder="Allergy notes, vegetarian options, homemade…"></textarea>
+</div>
+<div class="ps-field">
+<label for="psUpdate">Sales update (only if you already posted this sale)</label>
+<p class="ps-hint">Sold out, cancelled, moved times? Use the same name and date — this replaces your earlier post.</p>
+<input type="text" id="psUpdate" name="saleUpdate" placeholder="e.g. Sold out of red chile, still have frybread">
+</div>
+<div class="ps-field">
+<label style="font-weight:600;font-size:0.88rem;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="psCopy"> Email me a copy (needs your email above)</label>
+</div>
+<div class="ps-hidden" aria-hidden="true"><label>Website <input type="text" name="website" id="psWebsite" tabindex="-1" autocomplete="off"></label></div>
+
+<div class="ps-error" id="psError" role="alert"></div>
+<button type="submit" class="ps-submit" id="psSubmit">Post my food sale</button>
+<p class="ps-alt">Having trouble? Use the <a id="psGoogleLink" href="#" target="_blank" rel="noopener">Google Form</a> or email <a href="mailto:KewaEats@gmail.com">KewaEats@gmail.com</a>.</p>
+</form>
+<div class="ps-done" id="psDone">
+<div style="font-size:2.2rem;">🎉</div>
+<p class="big">Your sale is posted!</p>
+<p style="font-size:0.9rem;color:var(--ink-soft);margin:0 0 16px;">It's on the calendar now on this device. It can take a few minutes to show for everyone else.</p>
+<button type="button" class="post-btn" id="psDoneBtn">See it on the calendar</button>
+</div>
+</div>
 </div>
 
 <script>
@@ -1268,6 +1428,226 @@ $('#todayBtn').addEventListener('click', ()=>{
   cursor = new Date(today);
   selectedDay = new Date(today);
   render();
+});
+
+
+/* ---------- POST-A-SALE FORM ---------- */
+/* Vendors can post right on the site. Submissions go to a Google Apps
+   Script web app (apps-script/Code.gs) that adds a row to the same
+   responses sheet the Google Form fills, so everything else on the page
+   works the same. Paste the script's Web app URL (ends in /exec) below.
+   While SUBMIT_URL is blank, the "Post your food sale" button just opens
+   the Google Form like before. */
+const SUBMIT_URL = "";
+const GOOGLE_FORM_URL = "https://forms.gle/rjuh9FAVqehJXCvk7";
+
+const PS_CATEGORIES = ["Breakfast","Lunch","Dinner","Snacks","Desserts","Drinks","Pueblo Food","Breads/Pastries","Snow Cones/Shaved Ice","Ice Cream","Asian Inspired","Health Inspired","Pre-order","Other"];
+const PS_PAYMENTS = ["Cash","CashApp","Cards - Credit/Debit","Tap-to-Pay","Apple Pay","Trade"];
+const PS_STORE_KEY = 'puebloEatsVendor';
+
+const psOverlay = $('#psOverlay'), psForm = $('#psForm'), psDone = $('#psDone');
+const psErr = $('#psError'), psSubmitBtn = $('#psSubmit');
+$('#psGoogleLink').href = GOOGLE_FORM_URL;
+
+function psEsc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+$('#psCats').innerHTML = PS_CATEGORIES.map(c =>
+  `<label><input type="checkbox" name="cat" value="${psEsc(c)}">${psEsc(c)}</label>`).join('');
+$('#psPay').innerHTML = PS_PAYMENTS.map(p =>
+  `<label><input type="checkbox" name="pay" value="${psEsc(p)}">${psEsc(p)}</label>`).join('');
+
+function psAddItemRow(name, price){
+  const row = document.createElement('div');
+  row.className = 'ps-item';
+  row.innerHTML = `<input type="text" class="ps-item-name" placeholder="Item (e.g. Red chile stew)" aria-label="Item">
+    <input type="text" class="ps-item-price" placeholder="$ price" inputmode="decimal" aria-label="Price">
+    <button type="button" aria-label="Remove item">×</button>`;
+  row.querySelector('.ps-item-name').value = name || '';
+  row.querySelector('.ps-item-price').value = price || '';
+  row.querySelector('button').addEventListener('click', () => {
+    if($('#psItems').children.length > 1) row.remove();
+    else { row.querySelectorAll('input').forEach(i => i.value = ''); }
+  });
+  $('#psItems').appendChild(row);
+  return row;
+}
+$('#psAddItem').addEventListener('click', () => psAddItemRow().querySelector('input').focus());
+
+function psResetItems(){ $('#psItems').innerHTML = ''; for(let i=0;i<3;i++) psAddItemRow(); }
+psResetItems();
+
+function psMenuLines(){
+  return Array.from(document.querySelectorAll('#psItems .ps-item')).map(r => {
+    const name = r.querySelector('.ps-item-name').value.trim();
+    let price = r.querySelector('.ps-item-price').value.trim();
+    if(!name) return '';
+    if(/^\d+(\.\d{1,2})?$/.test(price)) price = '$' + price;
+    return price ? `${name} — ${price}` : name;
+  }).filter(Boolean);
+}
+
+function psChecked(name){ return Array.from(psForm.querySelectorAll(`input[name="${name}"]:checked`)).map(i => i.value); }
+function psRadio(name){ const r = psForm.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; }
+function psSetRadio(name, val){ psForm.querySelectorAll(`input[name="${name}"]`).forEach(i => i.checked = (i.value === val)); }
+function psSetChecks(name, vals){ psForm.querySelectorAll(`input[name="${name}"]`).forEach(i => i.checked = vals.includes(i.value)); }
+
+/* Remember a vendor's details on this device so posting next time is quick. */
+function psLoadSaved(){ try{ return JSON.parse(localStorage.getItem(PS_STORE_KEY) || 'null'); }catch(e){ return null; } }
+function psSave(d){ try{ localStorage.setItem(PS_STORE_KEY, JSON.stringify(d)); }catch(e){} }
+
+$('#psReuseBtn').addEventListener('click', () => {
+  const s = psLoadSaved(); if(!s) return;
+  $('#psVendor').value = s.vendor || '';
+  $('#psBased').value = s.basedIn || '';
+  $('#psEmail').value = s.email || '';
+  $('#psFind').value = s.findYou || '';
+  $('#psAddress').value = s.address || '';
+  $('#psTime').value = s.time || '';
+  $('#psContact').value = s.contact || '';
+  $('#psPreorder').value = s.preorder || '';
+  $('#psNotes').value = s.notes || '';
+  psSetRadio('fulfillment', s.fulfillment || '');
+  psSetRadio('postContact', s.postContact || '');
+  psSetChecks('pay', s.payments || []);
+  $('#psPayOther').value = s.payOther || '';
+  psSetChecks('cat', s.cats || []);
+  $('#psItems').innerHTML = '';
+  (s.items && s.items.length ? s.items : [{},{},{}]).forEach(it => psAddItemRow(it.name, it.price));
+  $('#psReuse').style.display = 'none';
+  $('#psDate').focus();
+});
+
+function psOpen(){
+  if(!SUBMIT_URL){ window.open(GOOGLE_FORM_URL, '_blank', 'noopener'); return; }
+  psForm.style.display = '';
+  psDone.style.display = 'none';
+  psErr.style.display = 'none';
+  $('#psReuse').style.display = psLoadSaved() ? 'block' : 'none';
+  if(!$('#psDate').value) $('#psDate').value = fmtKey(today);
+  psOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  psOverlay.scrollTop = 0;
+  setTimeout(() => $('#psVendor').focus(), 50);
+}
+function psClose(){
+  psOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+$('#postSaleBtn').addEventListener('click', psOpen);
+$('#psClose').addEventListener('click', psClose);
+psOverlay.addEventListener('click', e => { if(e.target === psOverlay) psClose(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && psOverlay.classList.contains('open')) psClose(); });
+$('#psDoneBtn').addEventListener('click', psClose);
+
+function psFail(msg, focusEl){
+  psErr.textContent = msg;
+  psErr.style.display = 'block';
+  if(focusEl){ focusEl.focus(); focusEl.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
+
+psForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  psErr.style.display = 'none';
+
+  const menu = psMenuLines();
+  const payments = psChecked('pay');
+  const payOther = $('#psPayOther').value.trim();
+  if(payOther) payments.push(payOther);
+  const email = $('#psEmail').value.trim();
+
+  const data = {
+    vendor: $('#psVendor').value.trim(),
+    basedIn: $('#psBased').value,
+    email: email,
+    date: $('#psDate').value,                 // YYYY-MM-DD
+    time: $('#psTime').value.trim(),
+    findYou: $('#psFind').value,
+    address: $('#psAddress').value.trim(),
+    fulfillment: psRadio('fulfillment'),
+    menu: menu.join('\n'),
+    categories: psChecked('cat').join(', '),
+    preorder: $('#psPreorder').value.trim(),
+    payment: payments.join(', '),
+    contact: $('#psContact').value.trim(),
+    postContact: psRadio('postContact'),
+    notes: $('#psNotes').value.trim(),
+    saleUpdate: $('#psUpdate').value.trim(),
+    sendCopy: $('#psCopy').checked,
+    website: $('#psWebsite').value            // spam trap, should stay empty
+  };
+
+  if(!data.vendor) return psFail('Please add your vendor or business name.', $('#psVendor'));
+  if(!data.date) return psFail('Please pick the date of your sale.', $('#psDate'));
+  if(data.date < fmtKey(today)) return psFail('That date has already passed — double-check the date.', $('#psDate'));
+  if(!data.time) return psFail('Please add the time of your sale.', $('#psTime'));
+  if(!data.findYou) return psFail('Please choose where buyers can find you.', $('#psFind'));
+  if(!data.fulfillment) return psFail('Please choose pickup, delivery, or both.', $('#psFulfill input'));
+  if(!menu.length) return psFail('Please add at least one menu item.', $('#psItems input'));
+  if(!data.payment) return psFail('Please choose at least one way people can pay.', $('#psPay input'));
+  if(!data.contact) return psFail('Please add how people can contact you.', $('#psContact'));
+  if(!data.postContact) return psFail('Please say whether we can show your contact info.', psForm.querySelector('input[name="postContact"]'));
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return psFail('That email doesn\'t look right.', $('#psEmail'));
+  if(data.sendCopy && !email) return psFail('Add your email so we can send you a copy.', $('#psEmail'));
+
+  psSubmitBtn.disabled = true;
+  psSubmitBtn.textContent = 'Posting…';
+  try{
+    // text/plain avoids a CORS preflight, which Apps Script can't answer.
+    const res = await fetch(SUBMIT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) });
+    const out = await res.json();
+    if(!out.ok) throw new Error(out.error || 'Not saved');
+  }catch(err){
+    psSubmitBtn.disabled = false;
+    psSubmitBtn.textContent = 'Post my food sale';
+    return psFail('Sorry, that didn\'t go through. Check your connection and try again, or use the Google Form / email link below.');
+  }
+
+  psSave({
+    vendor: data.vendor, basedIn: data.basedIn, email: email, findYou: data.findYou,
+    address: data.address, time: data.time, contact: data.contact, preorder: data.preorder,
+    notes: data.notes, fulfillment: data.fulfillment, postContact: data.postContact,
+    payments: psChecked('pay'), payOther: payOther, cats: psChecked('cat'),
+    items: Array.from(document.querySelectorAll('#psItems .ps-item')).map(r => ({
+      name: r.querySelector('.ps-item-name').value.trim(),
+      price: r.querySelector('.ps-item-price').value.trim()
+    })).filter(it => it.name)
+  });
+
+  // Show it on this device right away; the published sheet catches up in a few minutes.
+  const [y,m,d] = data.date.split('-').map(Number);
+  const row = {
+    'Timestamp': new Date().toISOString(),
+    'Vendor/Business Name': data.vendor,
+    'Where are you based?': data.basedIn,
+    'Where can buyers find you?': data.findYou,
+    'Add home address if selling from home.': data.address,
+    'When is your food sale?': `${m}/${d}/${y}`,
+    'Sales Update: (only if applicable)': data.saleUpdate,
+    'What time is your food sale?': data.time,
+    'Can buyers place pre-orders?': data.preorder,
+    'What are you going to sell?': data.menu,
+    'Help buyers find specific kinds of foods. Check all that apply to your food sale.': data.categories,
+    'Pickup only, delivery only, or both?': data.fulfillment,
+    'How can people pay? (mark all that apply)': data.payment,
+    'Contact info and preferences': data.contact,
+    'Can we post your contact info on the site?': data.postContact,
+    'Any additional details you want to share with potential buyers?': data.notes
+  };
+  const sale = rowToSale(row);
+  if(sale){
+    SALES = dedupeByLatestSubmission(SALES.filter(s => !FALLBACK_SALES.includes(s)).concat(sale));
+    selectedDay = new Date(y, m-1, d);
+    cursor = new Date(selectedDay);
+    setView('day');
+    reindexAndRender();
+  }
+
+  psSubmitBtn.disabled = false;
+  psSubmitBtn.textContent = 'Post my food sale';
+  $('#psUpdate').value = '';
+  psForm.style.display = 'none';
+  psDone.style.display = 'block';
+  psOverlay.scrollTop = 0;
 });
 
 $('#statusNote').textContent = 'Loading current listings…';
