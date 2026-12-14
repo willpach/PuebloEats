@@ -1,5 +1,5 @@
 /**
- * Pueblo Eats — website submission endpoint (v1)
+ * Pueblo Eats — website submission endpoint (v2: writes to the published tab by gid)
  *
  * Lets vendors post a food sale straight from the Pueblo Eats site.
  * Each submission is added as a new row in the SAME "Form Responses"
@@ -24,6 +24,7 @@
 // if it can't be found, the script looks for the tab that has a
 // "Vendor/Business Name" header instead.
 const RESPONSES_SHEET_NAME = 'Form Responses 1';
+const RESPONSES_SHEET_GID = 1572425320; // the tab the website reads (published CSV gid)
 
 // Where a heads-up goes for each website submission (blank = none).
 const NOTIFY_EMAIL = 'kewaeats@gmail.com';
@@ -120,6 +121,8 @@ function doGet() {
 
 function findSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const byGid = ss.getSheets().find(sh => sh.getSheetId() === RESPONSES_SHEET_GID);
+  if (byGid) return byGid;
   const named = ss.getSheetByName(RESPONSES_SHEET_NAME);
   if (named) return named;
   const found = ss.getSheets().find(sh => {
