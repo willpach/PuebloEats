@@ -1690,12 +1690,17 @@ psForm.addEventListener('submit', async e => {
   try{
     // text/plain avoids a CORS preflight, which Apps Script can't answer.
     const res = await fetch(SUBMIT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) });
-    const out = await res.json();
+    let out;
+    try{ out = await res.json(); }
+    catch(parseErr){ throw new Error('Unexpected reply from the posting script (HTTP ' + res.status + ')'); }
     if(!out.ok) throw new Error(out.error || 'Not saved');
   }catch(err){
     psSubmitBtn.disabled = false;
     psSubmitBtn.textContent = 'Post my food sale';
-    return psFail('Sorry, that didn\'t go through. Check your connection and try again, or use the Google Form / email link below.');
+    psFail('Sorry, that didn\'t go through. Check your connection and try again, or use the Google Form / email link below.');
+    // Small technical detail underneath, to help track down problems.
+    psErr.insertAdjacentHTML('beforeend', `<div style="font-weight:400;font-size:0.75rem;margin-top:6px;opacity:0.8;">Details: ${psEsc(err.message || String(err))}</div>`);
+    return;
   }
 
   psSave({
