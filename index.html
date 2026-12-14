@@ -300,6 +300,9 @@ header{animation:heroIn 0.7s ease-out both;}
   line-height:1.55;
 }
 .vendor-card.open .vendor-details{display:block;}
+.flyer-mini{display:block;width:72px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#f0ede2;cursor:zoom-in;margin-top:2px;}
+.vendor-card.open .flyer-mini{display:none;}
+.vendor-card.sold-out .flyer-mini{opacity:0.6;}
 .detail-row{margin-bottom:10px;}
 .detail-label{
   font-weight:700;
@@ -1162,8 +1165,10 @@ function vendorCard(sale, forceOpen, extraClass){
   const flyerBlock = flyerSrc
     ? `<div class="detail-row"><span class="detail-label">Flyer</span><img class="flyer-thumb" src="${flyerSrc}" alt="Flyer for ${sale.vendor}" loading="lazy" data-flyer="${encodeURIComponent(sale.flyer)}"></div>`
     : '';
+  // Small preview on the closed card; hidden once the card is opened,
+  // where the full-width flyer shows instead.
   const flyerBadge = flyerSrc
-    ? `<span class="chip" style="background:#EAF1E8;color:var(--turquoise);">📷 Flyer</span>`
+    ? `<img class="flyer-mini" src="${flyerImageURL(sale.flyer, 200)}" alt="Flyer for ${sale.vendor}" loading="lazy" data-flyer="${encodeURIComponent(sale.flyer)}">`
     : '';
 
   // Once a sale is actually over — sold out, marked finished (by the
@@ -1283,7 +1288,7 @@ function attachCardToggles(root){
   root.querySelectorAll('.vendor-card').forEach(card=>{
     card.addEventListener('click', ()=> card.classList.toggle('open'));
   });
-  root.querySelectorAll('.flyer-thumb').forEach(img=>{
+  root.querySelectorAll('.flyer-thumb, .flyer-mini').forEach(img=>{
     img.addEventListener('click', e=>{
       e.stopPropagation(); // don't collapse the card
       openFlyer(decodeURIComponent(img.dataset.flyer));
