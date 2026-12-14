@@ -1,5 +1,5 @@
 /**
- * Pueblo Eats — website submission endpoint (v2: writes to the published tab by gid)
+ * Pueblo Eats — website submission endpoint (v3: flyer photos; writes to the published tab by gid)
  *
  * Lets vendors post a food sale straight from the Pueblo Eats site.
  * Each submission is added as a new row in the SAME "Form Responses"
@@ -18,6 +18,13 @@
  *     and paste it into SUBMIT_URL near the top of the site's script.
  *  To change later: Deploy → Manage deployments → Edit → New version
  *  (keeps the same URL).
+ *
+ *  FLYER PHOTOS (v3): a vendor can attach a photo of their flyer. It's
+ *  saved to a Drive folder "Pueblo Eats Flyers" in this account, shared
+ *  as view-only with anyone who has the link, and its link goes in a
+ *  "Flyer photo" column (added to the sheet automatically the first time).
+ *  v3 needs Drive permission, so Google will ask you to authorize again
+ *  when you deploy the new version.
  */
 
 // The tab the Google Form writes to. Leave as-is unless the tab is renamed;
@@ -28,6 +35,11 @@ const RESPONSES_SHEET_GID = 1572425320; // the tab the website reads (published 
 
 // Where a heads-up goes for each website submission (blank = none).
 const NOTIFY_EMAIL = 'kewaeats@gmail.com';
+
+// Drive folder for flyer photos (created automatically if missing).
+const FLYER_FOLDER_NAME = 'Pueblo Eats Flyers';
+const FLYER_HEADER = 'Flyer photo';
+const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
 
 // Website field → every header wording it may appear under in the sheet.
 const FIELD_HEADERS = {
@@ -48,10 +60,12 @@ const FIELD_HEADERS = {
   contact:     ['Contact info and preferences', 'How can people contact you to order?'],
   postContact: ['Can we post your contact info on the site?'],
   notes:       ['Any additional details you want to share with potential buyers?', 'Any additional detail you want to share with potential buyers?'],
+  flyer:       [FLYER_HEADER],
   source:      ['Submitted via']   // optional column; only filled if you add it
 };
 
-const REQUIRED = ['vendor', 'findYou', 'date', 'time', 'menu', 'fulfillment', 'payment', 'contact', 'postContact'];
+// Menu is required only when there's no flyer photo (checked below).
+const REQUIRED = ['vendor', 'findYou', 'date', 'time', 'fulfillment', 'payment', 'contact', 'postContact'];
 
 function doPost(e) {
   try {
@@ -65,6 +79,18 @@ function doPost(e) {
 
     const dateObj = parseDate(data.date);
     if (!dateObj) return json({ ok: false, error: 'Bad date' });
+    if (!String(data.menu || '').trim() && !data.photo) {
+      return json({ ok: false, error: 'Missing: menu or flyer photo' });
+    }
+
+    let flyerUrl = '';
+    if (data.photo) {
+      try {
+        flyerUrl = saveFlyer(data.photo, data.vendor, data.date);
+      } catch (photoErr) {
+        return json({ ok: false, error: 'Photo: ' + photoErr });
+      }
+    }
 
     const values = {
       timestamp:   new Date(),
@@ -84,6 +110,7 @@ function doPost(e) {
       contact:     clean(data.contact, 300),
       postContact: clean(data.postContact, 10),
       notes:       clean(data.notes, 1000),
+      flyer:       flyerUrl,
       source:      'Website'
     };
 
@@ -91,6 +118,7 @@ function doPost(e) {
     lock.waitLock(20000);
     try {
       const sheet = findSheet();
+      if (flyerUrl) ensureHeader(sheet, FLYER_HEADER);
       const lastCol = sheet.getLastColumn();
       const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
       const row = new Array(lastCol).fill('');
@@ -112,6 +140,40 @@ function doPost(e) {
   } catch (err) {
     return json({ ok: false, error: String(err) });
   }
+}
+
+// Saves a base64 JPEG/PNG to the flyers folder and returns its view link.
+function saveFlyer(base64, vendor, date) {
+  const bytes = Utilities.base64Decode(String(base64));
+  if (bytes.length > MAX_PHOTO_BYTES) throw new Error('too large');
+  const isJpeg = (bytes[0] & 0xff) === 0xff && (bytes[1] & 0xff) === 0xd8;
+  const isPng = (bytes[0] & 0xff) === 0x89 && bytes[1] === 0x50;
+  if (!isJpeg && !isPng) throw new Error('not an image');
+  const safeName = String(vendor || 'vendor').replace(/[^\w\s-]/g, '').trim().slice(0, 60) || 'vendor';
+  const name = String(date || '').slice(0, 10) + ' ' + safeName + (isPng ? '.png' : '.jpg');
+  const blob = Utilities.newBlob(bytes, isPng ? 'image/png' : 'image/jpeg', name);
+  const file = getFlyerFolder().createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/file/d/' + file.getId() + '/view';
+}
+
+function getFlyerFolder() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FLYER_FOLDER_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (e) { /* deleted; make a new one */ }
+  }
+  const it = DriveApp.getFoldersByName(FLYER_FOLDER_NAME);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FLYER_FOLDER_NAME);
+  props.setProperty('FLYER_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+// Adds a header to the end of row 1 if the sheet doesn't have it yet.
+function ensureHeader(sheet, header) {
+  const lastCol = sheet.getLastColumn();
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
+  if (headers.indexOf(header) < 0) sheet.getRange(1, lastCol + 1).setValue(header);
 }
 
 // Lets you open the /exec URL in a browser to check it's alive.
@@ -158,7 +220,8 @@ function summary(v) {
     'Time: ' + v.time,
     'Where: ' + v.findYou + (v.address ? ' — ' + v.address : ''),
     v.saleUpdate ? 'Update: ' + v.saleUpdate : '',
-    '', 'Menu:', v.menu, '',
+    '', 'Menu:', v.menu || '(see flyer)', '',
+    v.flyer ? 'Flyer: ' + v.flyer : '',
     'Pickup/delivery: ' + v.fulfillment,
     'Payment: ' + v.payment,
     'Contact: ' + v.contact + ' (post on site: ' + v.postContact + ')',
